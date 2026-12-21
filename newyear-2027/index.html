@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ลงทะเบียนงานปีใหม่ 2027 | Anime Party</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Kanit', sans-serif;
+      min-height: 100vh;
+      background-color: #f4f7fb;
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+    .font-display { font-family: 'Outfit', 'Kanit', sans-serif; }
+    .field-underline { border-bottom: 1.5px solid #cbd5e1; padding-bottom: 6px; }
+    .single-mystery-card {
+      background: linear-gradient(145deg, #1e1b4b 0%, #4c1d95 45%, #be185d 100%);
+      transition: transform 0.2s ease;
+    }
+    .single-mystery-card:active:not(:disabled) { transform: scale(0.97); }
+    #giftPopupOverlay {
+      position: fixed; inset: 0; z-index: 100; display: none;
+      align-items: center; justify-content: center;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(8px);
+    }
+    #giftPopupOverlay.is-open { display: flex; }
+  </style>
+</head>
+<body class="flex items-center justify-center p-4 sm:p-6">
+
+  <!-- ป๊อปอัปแสดงการ์ดเต็มจอ -->
+  <div id="giftPopupOverlay">
+    <div class="w-full max-w-sm bg-slate-900/90 border border-white/20 rounded-3xl p-6 text-center text-white shadow-2xl mx-4">
+      <div id="giftPopupBadge" class="inline-flex px-4 py-1 rounded-full text-xs font-black tracking-widest uppercase mb-3"></div>
+      <div class="flex justify-center my-3">
+        <img id="giftCardImg" src="" alt="การ์ดรางวัล" class="max-h-72 rounded-2xl shadow-xl object-contain">
+      </div>
+      <div id="giftPopupTitle" class="text-2xl font-black mt-2"></div>
+      <div id="giftPopupMsg" class="text-sm text-white/80 mt-1"></div>
+      <div class="mt-3 p-3 rounded-xl bg-white/10 text-xs space-y-0.5">
+        <div id="giftPopupEmp" class="font-bold"></div>
+        <div id="giftPopupCompanyTime" class="text-white/75"></div>
+      </div>
+      <button onclick="document.getElementById('giftPopupOverlay').classList.remove('is-open')" class="mt-4 w-full py-3 rounded-2xl bg-white text-slate-900 font-bold text-sm cursor-pointer">
+        ปิดหน้าต่าง
+      </button>
+    </div>
+  </div>
+
+  <!-- หน้าหลัก -->
+  <div class="w-full max-w-xl bg-white/95 backdrop-blur-md rounded-3xl shadow-xl border border-slate-200 p-5 sm:p-8 text-center">
+    <div class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-900 font-extrabold text-[11px] tracking-widest px-4 py-1.5 rounded-full mb-4 uppercase">
+      ✦ Happy New Year 2027 ✦
+    </div>
+
+    <div class="mb-6">
+      <h1 class="text-3xl sm:text-4xl font-extrabold bg-gradient-to-r from-sky-500 via-indigo-600 to-fuchsia-600 bg-clip-text text-transparent">
+        ลงทะเบียนเข้างาน
+      </h1>
+      <div class="flex items-center justify-center gap-2 mt-1">
+        <span class="text-2xl font-extrabold text-slate-900">งานปีใหม่</span>
+        <span class="font-display text-3xl font-black italic bg-gradient-to-r from-rose-600 to-orange-500 bg-clip-text text-transparent pr-1">2027</span>
+      </div>
+    </div>
+
+    <!-- ช่องค้นหา -->
+    <div class="mb-5 relative text-left" id="searchContainer">
+      <label class="block text-sm font-bold text-slate-800 mb-2">
+        รหัสพนักงาน หรือ ชื่อ - นามสกุล <span class="text-rose-500">*</span>
+      </label>
+      <div class="relative flex items-center">
+        <input id="empSearch" type="text" autocomplete="off" placeholder="พิมพ์รหัสพนักงาน หรือ ชื่อ - นามสกุล..."
+          class="w-full rounded-2xl border border-slate-200 bg-white py-3.5 pl-4 pr-11 text-base font-medium shadow-sm focus:border-sky-400 focus:outline-none focus:ring-4 focus:ring-sky-100">
+        <button type="button" id="btnClear" class="hidden absolute right-3.5 text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+      <div id="suggestionBox" class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-60 overflow-y-auto z-50 divide-y divide-slate-100"></div>
+    </div>
+
+    <!-- การ์ดข้อมูลพนักงาน -->
+    <div id="employeeCard" class="hidden mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm text-left">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+        <div>
+          <div class="text-xs text-slate-500">รหัสพนักงาน</div>
+          <div id="viewEmpId" class="field-underline text-lg font-bold text-slate-900"></div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-500">ชื่อ - นามสกุล</div>
+          <div id="viewEmpName" class="field-underline text-lg font-bold text-slate-900"></div>
+        </div>
+      </div>
+      <div>
+        <div class="text-xs text-slate-500">บริษัท</div>
+        <div id="viewEmpCompany" class="field-underline text-lg font-bold text-slate-900"></div>
+      </div>
+    </div>
+
+    <button id="btnConfirm" disabled class="w-full py-3.5 rounded-2xl bg-slate-200 text-slate-400 font-bold text-lg cursor-not-allowed">
+      ยืนยันลงทะเบียนเข้างาน 🎉
+    </button>
+
+    <div id="statusBox" class="mt-4 text-sm"></div>
+
+    <!-- โซนสุ่มการ์ด -->
+    <div id="cardGameSection" class="hidden mt-6 pt-6 border-t border-slate-200">
+      <h2 class="text-xl font-extrabold text-slate-900">สุ่มการ์ดลุ้นรับของรางวัล</h2>
+      <p class="text-xs text-slate-500 mt-1 mb-4">แตะที่การ์ดเพื่อสุ่มเปิดรางวัล (จำกัด 1 สิทธิ์ต่อคน)</p>
+      <button type="button" id="btnDrawCard" class="single-mystery-card w-full max-w-[260px] h-[340px] mx-auto rounded-3xl border-4 border-amber-300 shadow-2xl flex flex-col items-center justify-center text-white p-6 cursor-pointer">
+        <div class="text-7xl mb-4">🎴</div>
+        <div class="font-display font-extrabold text-xl tracking-widest">MYSTERY CARD</div>
+        <div class="text-xs text-amber-200 mt-2">แตะเพื่อสุ่มเปิดรางวัล</div>
+      </button>
+      <div id="cardResultBox" class="mt-4 hidden"></div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (Module) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import {
+      getFirestore, collection, getDocs, doc, getDoc, updateDoc, addDoc, runTransaction
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    // === 1. นำค่า firebaseConfig จาก Firebase Console มาวางแทนที่ตรงนี้ ===
+const firebaseConfig = {
+  apiKey: "AIzaSyDzQij4wC2qX55WzTSjC0NET1pZvQYekj4",
+  authDomain: "newyear-2027-checkin.firebaseapp.com",
+  projectId: "newyear-2027-checkin",
+  storageBucket: "newyear-2027-checkin.firebasestorage.app",
+  messagingSenderId: "39752777212",
+  appId: "1:39752777212:web:5916618a1f672981ca4679",
+  measurementId: "G-4LP6LFGCHG"
+};
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // === 2. ตั้งค่าการ์ด (ดึงรูปจากโฟลเดอร์ ./cards/ ในเว็บโดยตรง โหลดไวสุดๆ) ===
+    const SECRET_CARD = { tier: 'SECRET CARD', fileName: 'SECRET CARD.jpg' };
+    const SILVER_CARDS = ['1.png','2.jpg','3.jpg','4.jpg','5.jpg','6.jpg','7.jpg'].map(f => ({ tier: 'SILVER CARD', fileName: f }));
+    const GOLD_CARDS   = ['8.jpg','9.jpg','10.jpg','11.jpg','12.jpg','13.jpg','14.jpg'].map(f => ({ tier: 'GOLD CARD', fileName: f }));
+
+    let employeesCache = [];
+    let locationsCache = [];
+    let selectedEmployee = null;
+    let isDrawing = false;
+
+    function getCurrentSession() {
+      const thTime = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit', hour12: false
+      }).format(new Date());
+      if (thTime >= '05:00' && thTime <= '09:00') return { name: 'ช่วงเช้า', key: 'morning' };
+      if (thTime >= '13:00' && thTime <= '19:00') return { name: 'ช่วงเย็น', key: 'evening' };
+      return null;
+    }
+
+    function getDistance(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function formatNow() {
+      return new Intl.DateTimeFormat('th-TH', {
+        timeZone: 'Asia/Bangkok',
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      }).format(new Date());
+    }
+
+    // โหลดรายชื่อพนักงานและพิกัด GPS ครั้งเดียวตอนเปิดเว็บ
+    async function initData() {
+      const [empSnap, locSnap] = await Promise.all([
+        getDocs(collection(db, 'employees')),
+        getDocs(collection(db, 'locations'))
+      ]);
+      employeesCache = empSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      locationsCache = locSnap.docs.map(d => d.data());
+    }
+    initData();
+
+    // ค้นหาพนักงาน
+    const empSearch = document.getElementById('empSearch');
+    const suggestionBox = document.getElementById('suggestionBox');
+    const btnClear = document.getElementById('btnClear');
+    const btnConfirm = document.getElementById('btnConfirm');
+    const statusBox = document.getElementById('statusBox');
+
+    empSearch.addEventListener('input', () => {
+      const q = empSearch.value.trim().toLowerCase();
+      btnClear.classList.toggle('hidden', !q);
+      if (!q) { suggestionBox.classList.add('hidden'); return; }
+
+      const matches = employeesCache
+        .filter(e => e.id.toLowerCase().includes(q) || e.name.toLowerCase().includes(q))
+        .slice(0, 8);
+
+      suggestionBox.innerHTML = matches.length
+        ? matches.map(e => `
+            <div data-id="${e.id}" class="emp-item px-4 py-3 hover:bg-sky-50 cursor-pointer flex justify-between items-center">
+              <div>
+                <div class="font-bold text-sm text-slate-800">${e.name}</div>
+                <div class="text-xs text-slate-500">${e.company}</div>
+              </div>
+              <span class="text-xs font-bold bg-slate-100 px-2.5 py-1 rounded-lg">${e.id}</span>
+            </div>
+          `).join('')
+        : '<div class="p-3 text-center text-xs text-slate-400">ไม่พบข้อมูล</div>';
+      suggestionBox.classList.remove('hidden');
+
+      document.querySelectorAll('.emp-item').forEach(el => {
+        el.onclick = () => {
+          const emp = employeesCache.find(x => x.id === el.dataset.id);
+          if (!emp) return;
+          selectedEmployee = emp;
+          empSearch.value = `${emp.id} - ${emp.name}`;
+          empSearch.readOnly = true;
+          suggestionBox.classList.add('hidden');
+          document.getElementById('viewEmpId').innerText = emp.id;
+          document.getElementById('viewEmpName').innerText = emp.name;
+          document.getElementById('viewEmpCompany').innerText = emp.company;
+          document.getElementById('employeeCard').classList.remove('hidden');
+          btnConfirm.disabled = false;
+          btnConfirm.className = "w-full py-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-bold text-lg shadow-lg cursor-pointer";
+        };
+      });
+    });
+
+    btnClear.onclick = () => {
+      selectedEmployee = null;
+      empSearch.value = '';
+      empSearch.readOnly = false;
+      btnClear.classList.add('hidden');
+      document.getElementById('employeeCard').classList.add('hidden');
+      document.getElementById('cardGameSection').classList.add('hidden');
+      statusBox.innerHTML = '';
+      btnConfirm.classList.remove('hidden');
+      btnConfirm.disabled = true;
+      btnConfirm.className = "w-full py-3.5 rounded-2xl bg-slate-200 text-slate-400 font-bold text-lg cursor-not-allowed";
+    };
+
+    // กดเช็กอิน
+    btnConfirm.onclick = () => {
+      if (!selectedEmployee) return;
+      const session = getCurrentSession();
+      if (!session) {
+        statusBox.innerHTML = `<div class="p-3 rounded-xl bg-rose-50 text-rose-600 font-semibold">ยังไม่เปิดให้ลงทะเบียน (ช่วงเช้า 05:00-09:00 น. / ช่วงเย็น 10:00-20:00 น.)</div>`;
+        return;
+      }
+
+      btnConfirm.disabled = true;
+      btnConfirm.innerText = 'กำลังตรวจสอบพิกัด GPS...';
+
+      navigator.geolocation.getCurrentPosition(async pos => {
+        const { latitude, longitude } = pos.coords;
+        let detectedLocation = null;
+        for (const loc of locationsCache) {
+          if (getDistance(latitude, longitude, loc.lat, loc.lon) <= loc.radius) {
+            detectedLocation = loc.name;
+            break;
+          }
+        }
+        if (!detectedLocation) {
+          btnConfirm.disabled = false;
+          btnConfirm.innerText = 'ยืนยันลงทะเบียนเข้างาน 🎉';
+          statusBox.innerHTML = `<div class="p-3 rounded-xl bg-rose-50 text-rose-600 font-semibold">⚠️ อยู่นอกพื้นที่จัดงาน</div>`;
+          return;
+        }
+
+        const empRef = doc(db, 'employees', selectedEmployee.id);
+        const empSnap = await getDoc(empRef);
+        const empData = empSnap.data();
+        const nowStr = formatNow();
+
+        const isCheckedField = session.key === 'morning' ? 'morningCheckedIn' : 'eveningCheckedIn';
+        if (empData[isCheckedField]) {
+          btnConfirm.classList.add('hidden');
+          statusBox.innerHTML = `<div class="p-3 rounded-xl bg-sky-50 text-sky-800 font-semibold">ℹ️ คุณลงทะเบียน${session.name}ไปแล้วค่ะ</div>`;
+          if (session.key === 'evening') {
+            if (empData.drawnCardFile) {
+              showCardPopup(empData.drawnCardTier, empData.drawnCardFile, empData.drawnTime || '', empData);
+            } else {
+              document.getElementById('cardGameSection').classList.remove('hidden');
+            }
+          }
+          return;
+        }
+
+        await updateDoc(empRef, {
+          [isCheckedField]: true,
+          [`${session.key}Time`]: nowStr,
+          [`${session.key}Location`]: detectedLocation
+        });
+        await addDoc(collection(db, 'checkInLogs'), {
+          time: nowStr,
+          empId: selectedEmployee.id,
+          name: selectedEmployee.name,
+          company: selectedEmployee.company,
+          session: session.name,
+          location: detectedLocation
+        });
+
+        btnConfirm.classList.add('hidden');
+        statusBox.innerHTML = `<div class="p-4 rounded-xl bg-emerald-50 text-emerald-800 font-bold">ลงทะเบียน${session.name}สำเร็จ! ยินดีต้อนรับ 🎉</div>`;
+        if (session.key === 'evening') {
+          document.getElementById('cardGameSection').classList.remove('hidden');
+        }
+      }, err => {
+        btnConfirm.disabled = false;
+        btnConfirm.innerText = 'ลองตรวจสอบ GPS อีกครั้ง';
+        statusBox.innerHTML = `<div class="p-3 rounded-xl bg-amber-50 text-amber-800 text-xs">⚠️ กรุณาเปิด GPS (${err.message})</div>`;
+      }, { enableHighAccuracy: true, timeout: 10000 });
+    };
+
+    // กดสุ่มการ์ดด้วย Firestore Transaction (รองรับ 500+ คนกดพร้อมกันไม่เกินโควตา)
+    document.getElementById('btnDrawCard').onclick = async () => {
+      if (isDrawing || !selectedEmployee) return;
+      isDrawing = true;
+      const btnDraw = document.getElementById('btnDrawCard');
+      btnDraw.disabled = true;
+
+      try {
+        const empRef = doc(db, 'employees', selectedEmployee.id);
+        const poolRef = doc(db, 'config', 'cardPool');
+
+        const result = await runTransaction(db, async (tx) => {
+          const empDoc = await tx.get(empRef);
+          const poolDoc = await tx.get(poolRef);
+          const empData = empDoc.data();
+
+          if (empData.drawnCardFile) {
+            return { tier: empData.drawnCardTier, fileName: empData.drawnCardFile, time: empData.drawnTime, empData };
+          }
+
+          let { silverRemaining = 0, goldRemaining = 0, secretRemaining = 0 } = poolDoc.data();
+          const total = silverRemaining + goldRemaining + secretRemaining;
+          let chosen;
+
+          if (total > 0) {
+            const roll = Math.random() * total;
+            if (roll < secretRemaining) {
+              chosen = SECRET_CARD;
+              secretRemaining--;
+            } else if (roll < secretRemaining + goldRemaining) {
+              chosen = GOLD_CARDS[Math.floor(Math.random() * GOLD_CARDS.length)];
+              goldRemaining--;
+            } else {
+              chosen = SILVER_CARDS[Math.floor(Math.random() * SILVER_CARDS.length)];
+              silverRemaining--;
+            }
+            tx.update(poolRef, { silverRemaining, goldRemaining, secretRemaining });
+          } else {
+            chosen = SILVER_CARDS[Math.floor(Math.random() * SILVER_CARDS.length)];
+          }
+
+          const nowStr = formatNow();
+          tx.update(empRef, {
+            drawnCardTier: chosen.tier,
+            drawnCardFile: chosen.fileName,
+            drawnTime: nowStr
+          });
+
+          return { tier: chosen.tier, fileName: chosen.fileName, time: nowStr, empData };
+        });
+
+        await addDoc(collection(db, 'cardLogs'), {
+          time: result.time,
+          empId: selectedEmployee.id,
+          name: selectedEmployee.name,
+          company: selectedEmployee.company,
+          tier: result.tier,
+          fileName: result.fileName
+        });
+
+        showCardPopup(result.tier, result.fileName, result.time, result.empData);
+        btnDraw.classList.add('hidden');
+      } catch (err) {
+        alert('เกิดข้อผิดพลาด กรุณาลองกดใหม่อีกครั้ง: ' + err.message);
+        isDrawing = false;
+        btnDraw.disabled = false;
+      }
+    };
+
+    function showCardPopup(tier, fileName, timeStr, empData) {
+      const badge = document.getElementById('giftPopupBadge');
+      const msg = document.getElementById('giftPopupMsg');
+      if (tier === 'SECRET CARD') {
+        badge.className = 'inline-flex px-4 py-1 rounded-full text-xs font-black bg-gradient-to-r from-amber-400 to-pink-500 text-white';
+        badge.innerText = '★ SECRET CARD ★';
+        msg.innerText = '🎉 ยินดีด้วย! กรุณาแสดงหน้าจอนี้ต่อเจ้าหน้าที่';
+      } else if (tier === 'GOLD CARD') {
+        badge.className = 'inline-flex px-4 py-1 rounded-full text-xs font-black bg-amber-400 text-amber-950';
+        badge.innerText = '✦ GOLD CARD ✦';
+        msg.innerText = '✨ ยินดีด้วย! คุณได้รับ GOLD CARD';
+      } else {
+        badge.className = 'inline-flex px-4 py-1 rounded-full text-xs font-black bg-slate-200 text-slate-900';
+        badge.innerText = '✦ SILVER CARD ✦';
+        msg.innerText = 'ขอบคุณที่มาร่วมสนุกในงานปีใหม่ 2027 🎉';
+      }
+
+      document.getElementById('giftCardImg').src = `./cards/${fileName}`;
+      document.getElementById('giftPopupTitle').innerText = tier;
+      document.getElementById('giftPopupEmp').innerText = `${empData.name} (${selectedEmployee.id})`;
+      document.getElementById('giftPopupCompanyTime').innerText = `${empData.company} • ${timeStr}`;
+      document.getElementById('giftPopupOverlay').classList.add('is-open');
+    }
+  </script>
+</body>
+</html>
